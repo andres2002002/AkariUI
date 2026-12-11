@@ -80,6 +80,7 @@ fun ScaffoldExample(
                 TooltipButtonExample()
                 CheckBoxExample()
                 TextFieldExample()
+                DialogExample()
             }
         }
     }
