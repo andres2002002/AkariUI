@@ -17,7 +17,7 @@ import com.akari.uicomponents.dialog.AkariDialogBehavior
 import com.akari.uicomponents.dialog.AkariDialogSpec
 import com.akari.uicomponents.dialog.AkariDialogStyle
 import com.akari.uicomponents.dialog.AkariVariant
-import com.akari.uicomponents.dialog.UiText
+import com.akari.uicomponents.dialog.AkariTextSource
 
 /**
  * Valores del estilo ya resueltos: lo que el usuario no definió se completa
@@ -43,7 +43,7 @@ internal data class AkariResolvedDialogStyle(
 internal data class AkariResolvedVariantStyle(
     val icon: ImageVector?,
     val tint: Color,
-    val contentDescription: UiText?
+    val contentDescription: AkariTextSource?
 )
 
 /** Comportamiento final de cierre para un diálogo concreto. */

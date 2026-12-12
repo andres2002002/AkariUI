@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.akari.uicomponents.dialog.AkariActionStyle
+import com.akari.uicomponents.dialog.AkariAlertDialog
 import com.akari.uicomponents.dialog.AkariActionsLayout
 import com.akari.uicomponents.dialog.AkariDialogHost
 import com.akari.uicomponents.dialog.AkariDialogSpec
@@ -20,6 +21,7 @@ import com.akari.uicomponents.dialog.AkariVariant
 import com.akari.uicomponents.dialog.akariDialogConfig
 import com.akari.uicomponents.dialog.akariDialogSpec
 import com.akari.uicomponents.dialog.rememberAkariDialogState
+import com.akari.uicomponents.dialog.toAkariTextSource
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -38,6 +40,9 @@ fun DialogExample() {
             }
         }
     }
+
+    // Atajo de una línea: solo un Boolean.
+    var showAlert by remember { mutableStateOf(false) }
 
     var lastAction by remember { mutableStateOf("-") }
 
@@ -81,8 +86,23 @@ fun DialogExample() {
             }
         }) { Text("Spec: Error (como lo emitiría un ViewModel)") }
 
+        Button(onClick = { showAlert = true }) { Text("Atajo: AkariAlertDialog") }
+
         Text("Última acción: $lastAction")
     }
+
+    AkariAlertDialog(
+        visible = showAlert,
+        variant = AkariVariant.Confirmation,
+        title = "Cerrar sesión".toAkariTextSource(),
+        message = "¿Quieres cerrar tu sesión?".toAkariTextSource(),
+        confirmText = "Cerrar sesión".toAkariTextSource(),
+        dismissText = "Cancelar".toAkariTextSource(),
+        onResult = { result ->
+            showAlert = false
+            lastAction = "alert/${result.name}"
+        }
+    )
 
     AkariDialogHost(state = dialog)
 

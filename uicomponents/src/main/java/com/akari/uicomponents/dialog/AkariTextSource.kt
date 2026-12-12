@@ -16,26 +16,26 @@ import androidx.compose.ui.platform.LocalContext
  * y el resultado respeta siempre el idioma vigente.
  *
  * Los argumentos (`args`) pueden ser cualquier valor aceptado por `String.format`
- * (String, Int, ...) o incluso otro [UiText], que se resuelve primero.
+ * (String, Int, ...) o incluso otro [AkariTextSource], que se resuelve primero.
  *
  * ```
  * UiText.Plain("Hola")
  * UiText.Resource(R.string.delete_message, link.name, link.url)
- * UiText.Resource(R.string.greeting, UiText.Resource(R.string.guest))
+ * UiText.Resource(R.string.greeting, AkariTextSource.Resource(R.string.guest))
  * UiText.Plural(R.plurals.links, quantity = 3)
  * ```
  */
 @Immutable
-sealed interface UiText {
+sealed interface AkariTextSource {
 
     /** Texto ya resuelto, sin traducción. */
-    data class Plain(val value: String) : UiText
+    data class Plain(val value: String) : AkariTextSource
 
     /** Recurso `string` con argumentos opcionales (`%1$s`, `%2$d`, ...). */
     data class Resource(
         @StringRes val id: Int,
         val args: List<Any>
-    ) : UiText {
+    ) : AkariTextSource {
         constructor(@StringRes id: Int, vararg args: Any) : this(id, args.toList())
     }
 
@@ -49,7 +49,7 @@ sealed interface UiText {
         @PluralsRes val id: Int,
         val quantity: Int,
         val args: List<Any>
-    ) : UiText {
+    ) : AkariTextSource {
         constructor(@PluralsRes id: Int, quantity: Int, vararg args: Any) :
             this(id, quantity, args.toList())
     }
@@ -77,8 +77,8 @@ sealed interface UiText {
 }
 
 /** Atajo: `"Hola".toUiText()`. */
-fun String.toUiText(): UiText = UiText.Plain(this)
+fun String.toAkariTextSource(): AkariTextSource = AkariTextSource.Plain(this)
 
 private fun List<Any>.resolved(context: Context): Array<Any> =
-    map { if (it is UiText) it.asString(context) else it }.toTypedArray()
+    map { if (it is AkariTextSource) it.asString(context) else it }.toTypedArray()
 

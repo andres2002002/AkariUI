@@ -16,6 +16,14 @@ AkariUI is a modular collection of UI components, utilities, and standardized pa
 
 ---
 
+## 🤖 A note on AI
+
+I use AI assistants while building this: Gemini (bug fixing), ChatGPT (bug fixing and planning)
+and Claude (bug fixing, planning and improvements). I review every line that ends up in the
+components. 
+
+---
+
 ## 📦 Project Structure
 
 The project follows a clear modular structure to improve maintainability and scalability:
@@ -24,6 +32,7 @@ The project follows a clear modular structure to improve maintainability and sca
 uicomponents/
  ├─ buttons/                 # Buttons with custom behaviors and styles
  ├─ checkbox/                # Custom styled and behavior-driven checkboxes
+ ├─ dialog/                  # Dialogs driven by a spec (ViewModel) or by local state
  ├─ reorderableComponents/   # Reorderable LazyColumns and Columns
  └─ textFields/              # TextFields with advanced styles and behaviors
 ```
@@ -40,6 +49,7 @@ Currently, AkariUI provides components such as:
 * **Advanced Buttons** with tooltips (icon, text, filled, outlined variants).
 * **TooltipFAB** and related variations.
 * **Custom Checkbox** components.
+* **Dialogs** (`AkariDialog`) driven by a spec or by local state, with slots, styles, string resources and free-form actions.
 * **Reorderable Columns** (both Lazy and standard vertical layouts).
 
 All components are designed to be:
@@ -79,7 +89,7 @@ repositories {
 
 ```kotlin
 dependencies {
-    implementation("com.akari:uicomponents:1.1.31")
+    implementation("com.akari:uicomponents:1.1.40")
 }
 ```
 
@@ -178,6 +188,69 @@ fun TooltipButtonExample(){
 }
 ```
 
+AkariDialog examples:
+
+Local state (no ViewModel, no StateFlow):
+```kotlin
+@Composable
+fun DialogExample() {
+    val dialog = rememberAkariDialogState()
+ 
+    Button(onClick = {
+        dialog.show {
+            variant = AkariVariant.Warning
+            title("Delete link")
+            message("This can't be undone.")
+            action("cancel", "Cancel")
+            action("delete", "Delete", AkariActionStyle.Filled) { /* delete */ }
+        }
+    }) { Text("Delete") }
+ 
+    AkariDialogHost(state = dialog) // once per screen
+}
+```
+
+Spec emitted by your logic (ViewModel). The spec is plain data: no composables, no lambdas.
+Text can be a string resource with runtime arguments, and actions are free-form ids.
+```kotlin
+// ViewModel
+_dialog.value = akariDialogSpec("delete_link") {
+    variant = AkariVariant.Warning
+    title(R.string.delete_title)
+    message(R.string.delete_message, link.name, link.url) // "Delete %1$s (%2$s)"
+    action("cancel", R.string.cancel)
+    action("archive", R.string.archive, AkariActionStyle.Tonal)
+    action("delete", R.string.delete, AkariActionStyle.Filled)
+}
+
+// Screen
+val spec by viewModel.dialog.collectAsState()
+AkariDialogHost(
+    spec = spec, // null = no dialog
+    onAction = { dialogId, actionId -> viewModel.onDialogAction(dialogId, actionId) },
+    onDismiss = viewModel::onDialogDismiss
+)
+```
+The host never closes a spec-driven dialog by itself: whoever owns the state sets it back to `null`.
+
+One-line shortcut for confirmations:
+```kotlin
+var show by remember { mutableStateOf(false) }
+
+AkariAlertDialog(
+    visible = show,
+    variant = AkariVariant.Warning,
+    title = AkariTextSource.Resource(R.string.delete_title),
+    message = AkariTextSource.Resource(R.string.delete_message, name, url),
+    confirmText = AkariTextSource.Resource(R.string.delete),
+    dismissText = AkariTextSource.Resource(R.string.cancel),
+    onResult = { result ->
+        show = false
+        if (result == AkariAlertResult.Confirmed) delete()
+    }
+)
+```
+
 AkariReorderableLazyColumn example _(not working)_:
 ```kotlin
 @Composable
@@ -273,7 +346,7 @@ Recommendations:
 
 ## 🛤️ Roadmap
 
-* [ ] More advanced components (Segmented Controls, Date/Time Pickers).
+* [ ] More advanced components (No Ideas, implement with my needs).
 * [ ] Complete documentation for each component.
 
 ---

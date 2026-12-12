@@ -175,7 +175,7 @@ class AkariDialogStyleBuilder {
 class AkariVariantStyleBuilder {
     var icon: ImageVector? = null
     var iconTint: Color = Color.Unspecified
-    var contentDescription: UiText? = null
+    var contentDescription: AkariTextSource? = null
 
     internal fun build() = AkariVariantStyle(
         icon = icon,

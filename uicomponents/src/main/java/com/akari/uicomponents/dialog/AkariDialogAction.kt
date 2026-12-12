@@ -17,7 +17,7 @@ import androidx.compose.runtime.Immutable
 @Immutable
 data class AkariDialogAction(
     val id: String,
-    val label: UiText,
+    val label: AkariTextSource,
     val style: AkariActionStyle = AkariActionStyle.Text,
     val enabled: Boolean = true,
     val dismissOnClick: Boolean = true

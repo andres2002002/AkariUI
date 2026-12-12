@@ -23,29 +23,29 @@ fun akariDialogSpec(id: String, block: AkariDialogSpecBuilder.() -> Unit): Akari
 open class AkariDialogSpecBuilder internal constructor(private val dialogId: String) {
 
     var variant: AkariVariant = AkariVariant.Info
-    var title: UiText? = null
-    var message: UiText? = null
-    var details: UiText? = null
+    var title: AkariTextSource? = null
+    var message: AkariTextSource? = null
+    var details: AkariTextSource? = null
     var behaviorOverride: AkariDialogBehaviorOverride = AkariDialogBehaviorOverride()
 
     private val actions = mutableListOf<AkariDialogAction>()
 
     // --- Textos: texto plano o recurso con argumentos en tiempo de uso -------------------------
 
-    fun title(text: String) { title = UiText.Plain(text) }
-    fun title(@StringRes id: Int, vararg args: Any) { title = UiText.Resource(id, *args) }
+    fun title(text: String) { title = AkariTextSource.Plain(text) }
+    fun title(@StringRes id: Int, vararg args: Any) { title = AkariTextSource.Resource(id, *args) }
 
-    fun message(text: String) { message = UiText.Plain(text) }
-    fun message(@StringRes id: Int, vararg args: Any) { message = UiText.Resource(id, *args) }
+    fun message(text: String) { message = AkariTextSource.Plain(text) }
+    fun message(@StringRes id: Int, vararg args: Any) { message = AkariTextSource.Resource(id, *args) }
 
-    fun details(text: String) { details = UiText.Plain(text) }
-    fun details(@StringRes id: Int, vararg args: Any) { details = UiText.Resource(id, *args) }
+    fun details(text: String) { details = AkariTextSource.Plain(text) }
+    fun details(@StringRes id: Int, vararg args: Any) { details = AkariTextSource.Resource(id, *args) }
 
     // --- Acciones (datos puros). El orden de llamada es el orden en pantalla ------------------
 
     fun action(
         id: String,
-        label: UiText,
+        label: AkariTextSource,
         style: AkariActionStyle = AkariActionStyle.Text,
         enabled: Boolean = true,
         dismissOnClick: Boolean = true
@@ -59,7 +59,7 @@ open class AkariDialogSpecBuilder internal constructor(private val dialogId: Str
         style: AkariActionStyle = AkariActionStyle.Text,
         enabled: Boolean = true,
         dismissOnClick: Boolean = true
-    ) = action(id, UiText.Plain(label), style, enabled, dismissOnClick)
+    ) = action(id, AkariTextSource.Plain(label), style, enabled, dismissOnClick)
 
     fun action(
         id: String,
@@ -67,7 +67,7 @@ open class AkariDialogSpecBuilder internal constructor(private val dialogId: Str
         style: AkariActionStyle = AkariActionStyle.Text,
         enabled: Boolean = true,
         dismissOnClick: Boolean = true
-    ) = action(id, UiText.Resource(label), style, enabled, dismissOnClick)
+    ) = action(id, AkariTextSource.Resource(label), style, enabled, dismissOnClick)
 
     internal fun build() = AkariDialogSpec(
         id = dialogId,
@@ -93,7 +93,7 @@ class AkariLocalDialogBuilder internal constructor(dialogId: String) :
 
     fun action(
         id: String,
-        label: UiText,
+        label: AkariTextSource,
         style: AkariActionStyle = AkariActionStyle.Text,
         enabled: Boolean = true,
         dismissOnClick: Boolean = true,
@@ -110,7 +110,7 @@ class AkariLocalDialogBuilder internal constructor(dialogId: String) :
         enabled: Boolean = true,
         dismissOnClick: Boolean = true,
         onClick: () -> Unit
-    ) = action(id, UiText.Plain(label), style, enabled, dismissOnClick, onClick)
+    ) = action(id, AkariTextSource.Plain(label), style, enabled, dismissOnClick, onClick)
 
     fun action(
         id: String,
@@ -119,7 +119,7 @@ class AkariLocalDialogBuilder internal constructor(dialogId: String) :
         enabled: Boolean = true,
         dismissOnClick: Boolean = true,
         onClick: () -> Unit
-    ) = action(id, UiText.Resource(label), style, enabled, dismissOnClick, onClick)
+    ) = action(id, AkariTextSource.Resource(label), style, enabled, dismissOnClick, onClick)
 
     internal fun handlers(): Map<String, () -> Unit> = handlers.toMap()
 }

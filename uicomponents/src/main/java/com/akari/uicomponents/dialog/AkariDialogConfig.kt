@@ -46,7 +46,7 @@ typealias AkariContainerSlot = @Composable (content: @Composable () -> Unit) -> 
 typealias AkariIconSlot = @Composable (variant: AkariVariant) -> Unit
 
 /** Reemplaza un texto (título, mensaje o detalles); recibe el texto ya descrito en el spec. */
-typealias AkariTextSlot = @Composable (text: UiText) -> Unit
+typealias AkariTextSlot = @Composable (text: AkariTextSource) -> Unit
 
 /** Contenido extra entre los textos y los botones, según el spec que se está mostrando. */
 typealias AkariExtraContentSlot = @Composable ColumnScope.(spec: AkariDialogSpec) -> Unit
@@ -113,7 +113,7 @@ enum class AkariActionsLayout {
 data class AkariVariantStyle(
     val icon: ImageVector? = null,
     val iconTint: Color = Color.Unspecified,
-    val contentDescription: UiText? = null
+    val contentDescription: AkariTextSource? = null
 )
 
 /**

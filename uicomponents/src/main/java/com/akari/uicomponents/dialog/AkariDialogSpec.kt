@@ -20,9 +20,9 @@ import androidx.compose.runtime.Immutable
 data class AkariDialogSpec(
     val id: String,
     val variant: AkariVariant = AkariVariant.Info,
-    val title: UiText? = null,
-    val message: UiText? = null,
-    val details: UiText? = null,
+    val title: AkariTextSource? = null,
+    val message: AkariTextSource? = null,
+    val details: AkariTextSource? = null,
     val actions: List<AkariDialogAction> = emptyList(),
     val behaviorOverride: AkariDialogBehaviorOverride = AkariDialogBehaviorOverride()
 ) {
