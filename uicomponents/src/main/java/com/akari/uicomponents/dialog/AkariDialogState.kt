@@ -54,8 +54,8 @@ class AkariDialogState internal constructor() {
      * Construye y muestra un diálogo con el DSL. Cada `action` puede llevar su lambda.
      * [id] solo identifica el diálogo (útil para depurar); por defecto `"dialog"`.
      */
-    fun show(id: String = "dialog", block: AkariLocalDialogBuilder.() -> Unit) {
-        val builder = AkariLocalDialogBuilder(id).apply(block)
+    fun show(id: String = "dialog", block: AkariDialogStateBuilder.() -> Unit) {
+        val builder = AkariDialogStateBuilder(id).apply(block)
         present(builder.build(), builder.handlers(), null)
     }
 

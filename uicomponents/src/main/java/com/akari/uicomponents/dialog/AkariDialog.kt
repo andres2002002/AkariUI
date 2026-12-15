@@ -40,6 +40,7 @@ import com.akari.uicomponents.dialog.internal.AkariDialogActions
 import com.akari.uicomponents.dialog.internal.AkariIconOverlapLayout
 import com.akari.uicomponents.dialog.internal.AkariResolvedDialogStyle
 import com.akari.uicomponents.dialog.internal.AkariResolvedVariantStyle
+import com.akari.uicomponents.dialog.internal.forMessage
 import com.akari.uicomponents.dialog.internal.resolveFor
 import com.akari.uicomponents.dialog.internal.resolveVariant
 import com.akari.uicomponents.dialog.internal.resolved
@@ -213,8 +214,8 @@ private fun AkariDialogBody(
     // Loading dibuja un indicador de progreso en lugar del icono, salvo que haya slot de icono.
     val showLoading = spec.variant == AkariVariant.Loading && slots.icon == null
     val extraContent = slots.extraContent
-    val hasBody = showLoading || spec.title != null || spec.message != null ||
-        spec.details != null || extraContent != null
+    val hasBody = showLoading || spec.title != null || spec.messages.isNotEmpty() ||
+        extraContent != null
     val gap = style.titleSpacing
 
     Column(
@@ -268,32 +269,17 @@ private fun AkariDialogBody(
                     previous = true
                 }
 
-                spec.message?.let { message ->
-                    if (previous) Spacer(Modifier.height(gap))
+                spec.messages.forEach { message ->
+                    val look = resolved.forMessage(style.messageTags, message.tag, gap)
+                    if (previous) Spacer(Modifier.height(look.spacingBefore))
                     val messageSlot = slots.message
                     if (messageSlot != null) {
                         messageSlot(message)
                     } else {
                         Text(
-                            text = message.asString(),
-                            style = resolved.messageStyle,
-                            textAlign = resolved.textAlign,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                    previous = true
-                }
-
-                spec.details?.let { details ->
-                    if (previous) Spacer(Modifier.height(gap))
-                    val detailsSlot = slots.details
-                    if (detailsSlot != null) {
-                        detailsSlot(details)
-                    } else {
-                        Text(
-                            text = details.asString(),
-                            style = resolved.detailsStyle,
-                            textAlign = resolved.textAlign,
+                            text = message.text.asString(),
+                            style = look.textStyle,
+                            textAlign = look.textAlign,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }

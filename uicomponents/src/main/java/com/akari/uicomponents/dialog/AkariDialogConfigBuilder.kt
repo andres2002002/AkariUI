@@ -76,8 +76,7 @@ class AkariDialogSlotsBuilder {
     var container: AkariContainerSlot? = null
     var icon: AkariIconSlot? = null
     var title: AkariTextSlot? = null
-    var message: AkariTextSlot? = null
-    var details: AkariTextSlot? = null
+    var message: AkariMessageSlot? = null
     var extraContent: AkariExtraContentSlot? = null
     var actions: AkariActionsSlot? = null
     var actionContent: AkariActionContentSlot? = null
@@ -87,7 +86,6 @@ class AkariDialogSlotsBuilder {
         icon = icon,
         title = title,
         message = message,
-        details = details,
         extraContent = extraContent,
         actions = actions,
         actionContent = actionContent
@@ -114,7 +112,6 @@ class AkariDialogStyleBuilder {
     // Textos
     var titleStyle: TextStyle? = defaults.titleStyle
     var messageStyle: TextStyle? = defaults.messageStyle
-    var detailsStyle: TextStyle? = defaults.detailsStyle
     var textAlign: TextAlign? = defaults.textAlign
     var titleSpacing: Dp = defaults.titleSpacing
     var actionsSpacing: Dp = defaults.actionsSpacing
@@ -131,11 +128,20 @@ class AkariDialogStyleBuilder {
     var actionContentPadding: PaddingValues? = defaults.actionContentPadding
 
     private val variantStyles = mutableMapOf<String, AkariVariantStyle>()
+    private val messageTags = mutableMapOf<String, AkariMessageStyle>()
     private val customActionStyles = mutableMapOf<String, AkariCustomActionStyle>()
 
     /** Define la apariencia de una variante (de fábrica o propia). */
     fun variant(variant: AkariVariant, block: AkariVariantStyleBuilder.() -> Unit) {
         variantStyles[variant.key] = AkariVariantStyleBuilder().apply(block).build()
+    }
+
+    /**
+     * Define el estilo de los mensajes con la tag [tag] (`message("...", tag = "clave")`).
+     * Lo que no definas se hereda del estilo por defecto de los mensajes.
+     */
+    fun messageTag(tag: String, block: AkariMessageStyleBuilder.() -> Unit) {
+        messageTags[tag] = AkariMessageStyleBuilder().apply(block).build()
     }
 
     /** Define el estilo de las acciones con `AkariActionStyle.Custom(key)`. */
@@ -155,8 +161,8 @@ class AkariDialogStyleBuilder {
         maxHeight = maxHeight,
         titleStyle = titleStyle,
         messageStyle = messageStyle,
-        detailsStyle = detailsStyle,
         textAlign = textAlign,
+        messageTags = messageTags.toMap(),
         titleSpacing = titleSpacing,
         actionsSpacing = actionsSpacing,
         iconPlacement = iconPlacement,
@@ -198,6 +204,19 @@ class AkariCustomActionStyleBuilder {
         contentColor = contentColor,
         shape = shape,
         border = border
+    )
+}
+
+@AkariDialogDsl
+class AkariMessageStyleBuilder {
+    var textStyle: TextStyle? = null
+    var textAlign: TextAlign? = null
+    var spacingBefore: Dp = Dp.Unspecified
+
+    internal fun build() = AkariMessageStyle(
+        textStyle = textStyle,
+        textAlign = textAlign,
+        spacingBefore = spacingBefore
     )
 }
 

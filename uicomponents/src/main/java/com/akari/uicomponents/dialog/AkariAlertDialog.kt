@@ -27,10 +27,10 @@ private const val DismissId = "dismiss"
  * AkariAlertDialog(
  *     visible = show,
  *     variant = AkariVariant.Warning,
- *     title = UiText.Resource(R.string.delete_title),
- *     message = UiText.Resource(R.string.delete_message, link.name, link.url),
- *     confirmText = UiText.Resource(R.string.delete),
- *     dismissText = UiText.Resource(R.string.cancel),
+ *     title = AkariTextSource.Resource(R.string.delete_title),
+ *     message = AkariTextSource.Resource(R.string.delete_message, link.name, link.url),
+ *     confirmText = AkariTextSource.Resource(R.string.delete),
+ *     dismissText = AkariTextSource.Resource(R.string.cancel),
  *     onResult = { result ->
  *         show = false
  *         if (result == AkariAlertResult.Confirmed) deleteLink()
@@ -63,7 +63,7 @@ fun AkariAlertDialog(
             id = "alert",
             variant = variant,
             title = title,
-            message = message,
+            messages = listOfNotNull(message?.let { AkariDialogMessage(it) }),
             actions = buildList {
                 dismissText?.let { add(AkariDialogAction(DismissId, it, dismissStyle)) }
                 confirmText?.let { add(AkariDialogAction(ConfirmId, it, confirmStyle)) }

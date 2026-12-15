@@ -45,8 +45,11 @@ typealias AkariContainerSlot = @Composable (content: @Composable () -> Unit) -> 
 /** Reemplaza el icono de la variante. */
 typealias AkariIconSlot = @Composable (variant: AkariVariant) -> Unit
 
-/** Reemplaza un texto (título, mensaje o detalles); recibe el texto ya descrito en el spec. */
+/** Reemplaza el título; recibe el texto ya descrito en el spec. */
 typealias AkariTextSlot = @Composable (text: AkariTextSource) -> Unit
+
+/** Reemplaza UN mensaje del cuerpo; recibe el mensaje completo, con su tag. Se llama una vez por mensaje. */
+typealias AkariMessageSlot = @Composable (message: AkariDialogMessage) -> Unit
 
 /** Contenido extra entre los textos y los botones, según el spec que se está mostrando. */
 typealias AkariExtraContentSlot = @Composable ColumnScope.(spec: AkariDialogSpec) -> Unit
@@ -64,15 +67,14 @@ typealias AkariActionContentSlot =
 
 /**
  * Piezas reemplazables. Un slot en `null` usa el diseño por defecto.
- * Orden de dibujo: icono, título, mensaje, detalles, extraContent, acciones.
+ * Orden de dibujo: icono, título, mensajes, extraContent, acciones.
  */
 @Immutable
 data class AkariDialogSlots(
     val container: AkariContainerSlot? = null,
     val icon: AkariIconSlot? = null,
     val title: AkariTextSlot? = null,
-    val message: AkariTextSlot? = null,
-    val details: AkariTextSlot? = null,
+    val message: AkariMessageSlot? = null,
     val extraContent: AkariExtraContentSlot? = null,
     val actions: AkariActionsSlot? = null,
     val actionContent: AkariActionContentSlot? = null
@@ -130,6 +132,21 @@ data class AkariCustomActionStyle(
 )
 
 /**
+ * Apariencia de los mensajes que llevan una tag concreta. Lo que no se define se hereda
+ * del estilo por defecto de los mensajes.
+ *
+ * @param textStyle se MEZCLA sobre `messageStyle`: solo cambia lo que especifiques.
+ * @param textAlign alineación de este mensaje; `null` = la alineación por defecto.
+ * @param spacingBefore espacio antes de este mensaje; `Unspecified` = `titleSpacing`.
+ */
+@Immutable
+data class AkariMessageStyle(
+    val textStyle: TextStyle? = null,
+    val textAlign: TextAlign? = null,
+    val spacingBefore: Dp = Dp.Unspecified
+)
+
+/**
  * Apariencia. Convenciones:
  *  - `null` / `Color.Unspecified` / `Dp.Unspecified` = usar el valor por defecto del tema.
  *  - Los valores numéricos (anchos, espacios) ya traen un valor concreto por defecto.
@@ -153,10 +170,13 @@ data class AkariDialogStyle(
 
     // Textos
     val titleStyle: TextStyle? = null,
+    /** Estilo por defecto de los mensajes (sin tag, o con una tag que no está en [messageTags]). */
     val messageStyle: TextStyle? = null,
-    val detailsStyle: TextStyle? = null,
+    /** Alineación por defecto de los textos. */
     val textAlign: TextAlign? = null,
-    /** Espacio entre el título y lo que viene después. */
+    /** Estilos por tag de mensaje, indexados por `AkariDialogMessage.tag`. */
+    val messageTags: Map<String, AkariMessageStyle> = emptyMap(),
+    /** Espacio por defecto entre bloques (título, mensajes, contenido extra). */
     val titleSpacing: Dp = 12.dp,
     /** Espacio entre el contenido y los botones. */
     val actionsSpacing: Dp = 20.dp,

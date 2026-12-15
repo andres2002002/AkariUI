@@ -10,40 +10,55 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.akari.uicomponents.dialog.AkariActionStyle
-import com.akari.uicomponents.dialog.AkariAlertDialog
 import com.akari.uicomponents.dialog.AkariActionsLayout
+import com.akari.uicomponents.dialog.AkariAlertDialog
 import com.akari.uicomponents.dialog.AkariDialogHost
 import com.akari.uicomponents.dialog.AkariDialogSpec
 import com.akari.uicomponents.dialog.AkariIconPlacement
+import com.akari.uicomponents.dialog.AkariTextSource
 import com.akari.uicomponents.dialog.AkariVariant
 import com.akari.uicomponents.dialog.akariDialogConfig
 import com.akari.uicomponents.dialog.akariDialogSpec
 import com.akari.uicomponents.dialog.rememberAkariDialogState
-import com.akari.uicomponents.dialog.toAkariTextSource
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun DialogExample() {
-    // Forma local: el estado vive en la pantalla, sin ViewModel.
+    // Forma local: estado de la pantalla, sin ViewModel. Usa la config por defecto.
     val dialog = rememberAkariDialogState()
 
     // Forma con spec: aquí simula al ViewModel, que emite el spec (null = sin diálogo).
     var emitted by remember { mutableStateOf<AkariDialogSpec?>(null) }
-    val stackedConfig = remember {
+
+    // Config con tags de mensaje: tag -> estilo.
+    val taggedConfig = remember {
         akariDialogConfig {
             style {
                 iconPlacement = AkariIconPlacement.Inline
                 actionsLayout = AkariActionsLayout.Stacked
+                messageTag("path") {
+                    textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                    textAlign = TextAlign.Start
+                    spacingBefore = 8.dp
+                }
+                messageTag("warning") {
+                    textStyle = TextStyle(fontWeight = FontWeight.Bold, color = Color(0xFFB3261E))
+                    spacingBefore = 12.dp
+                }
             }
         }
     }
 
-    // Atajo de una línea: solo un Boolean.
     var showAlert by remember { mutableStateOf(false) }
-
     var lastAction by remember { mutableStateOf("-") }
 
     // El diálogo de carga no es descartable por el usuario: se cierra solo.
@@ -56,18 +71,19 @@ fun DialogExample() {
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = {
-            // Datos que solo se conocen en tiempo de uso.
             val name = "Mi blog"
             val url = "https://miblog.com"
             dialog.show {
                 variant = AkariVariant.Warning
                 title("Eliminar enlace")
-                message("Se eliminará $name ($url)")
+                message("Se eliminará $name")
+                // Esta config no define la tag "path": cae al estilo por defecto.
+                message(url, tag = "path")
                 action("cancel", "Cancelar") { lastAction = "cancel" }
                 action("archive", "Archivar", AkariActionStyle.Tonal) { lastAction = "archive" }
                 action("delete", "Eliminar", AkariActionStyle.Filled) { lastAction = "delete" }
             }
-        }) { Text("Local: Warning con lambdas") }
+        }) { Text("Local: Warning (tag sin definir)") }
 
         Button(onClick = {
             dialog.show {
@@ -77,32 +93,21 @@ fun DialogExample() {
         }) { Text("Local: Loading (se cierra solo)") }
 
         Button(onClick = {
-            emitted = akariDialogSpec("sync_error") {
+            emitted = akariDialogSpec("delete_file") {
                 variant = AkariVariant.Error
-                title("No se pudo sincronizar")
-                message("Revisa tu conexión e inténtalo de nuevo.")
-                action("retry", "Reintentar", AkariActionStyle.Filled)
+                title("No se pudo eliminar")
+                message("El archivo está en uso.")
+                message("/storage/emulated/0/Download/blog.zip", tag = "path")
+                message("Esta acción no se puede deshacer.", tag = "warning")
                 action("ignore", "Ignorar", AkariActionStyle.Outlined)
+                action("retry", "Reintentar", AkariActionStyle.Filled)
             }
-        }) { Text("Spec: Error (como lo emitiría un ViewModel)") }
+        }) { Text("Spec: Error con tags definidas") }
 
         Button(onClick = { showAlert = true }) { Text("Atajo: AkariAlertDialog") }
 
         Text("Última acción: $lastAction")
     }
-
-    AkariAlertDialog(
-        visible = showAlert,
-        variant = AkariVariant.Confirmation,
-        title = "Cerrar sesión".toAkariTextSource(),
-        message = "¿Quieres cerrar tu sesión?".toAkariTextSource(),
-        confirmText = "Cerrar sesión".toAkariTextSource(),
-        dismissText = "Cancelar".toAkariTextSource(),
-        onResult = { result ->
-            showAlert = false
-            lastAction = "alert/${result.name}"
-        }
-    )
 
     AkariDialogHost(state = dialog)
 
@@ -113,6 +118,19 @@ fun DialogExample() {
             emitted = null   // quien es dueño del estado lo cierra
         },
         onDismiss = { emitted = null },
-        config = stackedConfig
+        config = taggedConfig
+    )
+
+    AkariAlertDialog(
+        visible = showAlert,
+        variant = AkariVariant.Confirmation,
+        title = AkariTextSource.Plain("Cerrar sesión"),
+        message = AkariTextSource.Plain("¿Quieres cerrar tu sesión?"),
+        confirmText = AkariTextSource.Plain("Cerrar sesión"),
+        dismissText = AkariTextSource.Plain("Cancelar"),
+        onResult = { result ->
+            showAlert = false
+            lastAction = "alert/${result.name}"
+        }
     )
 }

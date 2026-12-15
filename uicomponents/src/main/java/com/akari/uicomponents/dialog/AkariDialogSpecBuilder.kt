@@ -1,7 +1,7 @@
 package com.akari.uicomponents.dialog
 
 import androidx.annotation.StringRes
-
+ 
 /**
  * Crea un [AkariDialogSpec] con el DSL. Sin lambdas: es solo datos, pensado para la lógica
  * (ViewModel) que emite el diálogo.
@@ -10,7 +10,8 @@ import androidx.annotation.StringRes
  * val spec = akariDialogSpec("delete_link") {
  *     variant = AkariVariant.Warning
  *     title(R.string.delete_title)
- *     message(R.string.delete_message, link.name, link.url)
+ *     message(R.string.delete_message, link.name)
+ *     message(link.path, tag = "path")
  *     action("cancel", R.string.cancel)
  *     action("delete", R.string.delete, AkariActionStyle.Filled)
  * }
@@ -18,31 +19,36 @@ import androidx.annotation.StringRes
  */
 fun akariDialogSpec(id: String, block: AkariDialogSpecBuilder.() -> Unit): AkariDialogSpec =
     AkariDialogSpecBuilder(id).apply(block).build()
-
+ 
 @AkariDialogDsl
 open class AkariDialogSpecBuilder internal constructor(private val dialogId: String) {
-
+ 
     var variant: AkariVariant = AkariVariant.Info
     var title: AkariTextSource? = null
-    var message: AkariTextSource? = null
-    var details: AkariTextSource? = null
     var behaviorOverride: AkariDialogBehaviorOverride = AkariDialogBehaviorOverride()
-
+ 
+    private val messages = mutableListOf<AkariDialogMessage>()
     private val actions = mutableListOf<AkariDialogAction>()
-
-    // --- Textos: texto plano o recurso con argumentos en tiempo de uso -------------------------
-
+ 
+    // --- Título -----------------------------------------------------------------------------
+ 
     fun title(text: String) { title = AkariTextSource.Plain(text) }
     fun title(@StringRes id: Int, vararg args: Any) { title = AkariTextSource.Resource(id, *args) }
-
-    fun message(text: String) { message = AkariTextSource.Plain(text) }
-    fun message(@StringRes id: Int, vararg args: Any) { message = AkariTextSource.Resource(id, *args) }
-
-    fun details(text: String) { details = AkariTextSource.Plain(text) }
-    fun details(@StringRes id: Int, vararg args: Any) { details = AkariTextSource.Resource(id, *args) }
-
+ 
+    // --- Mensajes: se muestran en el orden en que se declaran. La tag es opcional ---------------
+ 
+    fun message(text: AkariTextSource, tag: String? = null) {
+        messages += AkariDialogMessage(text, tag)
+    }
+ 
+    fun message(text: String, tag: String? = null) =
+        message(AkariTextSource.Plain(text), tag)
+ 
+    fun message(@StringRes id: Int, vararg args: Any, tag: String? = null) =
+        message(AkariTextSource.Resource(id, *args), tag)
+ 
     // --- Acciones (datos puros). El orden de llamada es el orden en pantalla ------------------
-
+ 
     fun action(
         id: String,
         label: AkariTextSource,
@@ -52,7 +58,7 @@ open class AkariDialogSpecBuilder internal constructor(private val dialogId: Str
     ) {
         actions += AkariDialogAction(id, label, style, enabled, dismissOnClick)
     }
-
+ 
     fun action(
         id: String,
         label: String,
@@ -60,7 +66,7 @@ open class AkariDialogSpecBuilder internal constructor(private val dialogId: Str
         enabled: Boolean = true,
         dismissOnClick: Boolean = true
     ) = action(id, AkariTextSource.Plain(label), style, enabled, dismissOnClick)
-
+ 
     fun action(
         id: String,
         @StringRes label: Int,
@@ -68,13 +74,12 @@ open class AkariDialogSpecBuilder internal constructor(private val dialogId: Str
         enabled: Boolean = true,
         dismissOnClick: Boolean = true
     ) = action(id, AkariTextSource.Resource(label), style, enabled, dismissOnClick)
-
+ 
     internal fun build() = AkariDialogSpec(
         id = dialogId,
         variant = variant,
         title = title,
-        message = message,
-        details = details,
+        messages = messages.toList(),
         actions = actions.toList(),
         behaviorOverride = behaviorOverride
     )
@@ -86,7 +91,7 @@ open class AkariDialogSpecBuilder internal constructor(private val dialogId: Str
  * así que el spec resultante sigue siendo datos puros.
  */
 @AkariDialogDsl
-class AkariLocalDialogBuilder internal constructor(dialogId: String) :
+class AkariDialogStateBuilder internal constructor(dialogId: String) :
     AkariDialogSpecBuilder(dialogId) {
 
     private val handlers = mutableMapOf<String, () -> Unit>()

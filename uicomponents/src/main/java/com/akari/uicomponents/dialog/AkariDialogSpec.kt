@@ -1,18 +1,17 @@
 package com.akari.uicomponents.dialog
 
 import androidx.compose.runtime.Immutable
-
+ 
 /**
  * Descripción de QUÉ mostrar en un diálogo. Es solo datos: sin composables ni lambdas.
  * Por eso es seguro guardarlo en un ViewModel (StateFlow, mutableStateOf, SavedStateHandle...).
  *
- * El CÓMO se ve se define aparte, en la config del diálogo (fase 2).
+ * El CÓMO se ve se define aparte, en la config del diálogo.
  *
  * @param id identifica el diálogo; se entrega en `onAction(dialogId, actionId)`.
  * @param variant identidad del diálogo (icono, colores, descartable por defecto).
  * @param title título opcional.
- * @param message mensaje principal opcional.
- * @param details información secundaria opcional (por ejemplo, una URL larga).
+ * @param messages textos del cuerpo, en el orden en que se muestran. Cada uno puede llevar una tag.
  * @param actions botones, en el orden en que deben mostrarse. Los `id` no pueden repetirse.
  * @param behaviorOverride ajustes de comportamiento solo para este diálogo.
  */
@@ -21,8 +20,7 @@ data class AkariDialogSpec(
     val id: String,
     val variant: AkariVariant = AkariVariant.Info,
     val title: AkariTextSource? = null,
-    val message: AkariTextSource? = null,
-    val details: AkariTextSource? = null,
+    val messages: List<AkariDialogMessage> = emptyList(),
     val actions: List<AkariDialogAction> = emptyList(),
     val behaviorOverride: AkariDialogBehaviorOverride = AkariDialogBehaviorOverride()
 ) {
@@ -34,7 +32,7 @@ data class AkariDialogSpec(
         }
     }
 }
-
+ 
 /**
  * Comportamiento que un spec puede forzar para sí mismo.
  * `null` significa "no opino, usa lo de la variante o la config".
